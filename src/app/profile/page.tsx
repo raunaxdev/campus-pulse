@@ -43,6 +43,7 @@ export default function ProfilePage() {
           <img
             src={user.photoURL}
             alt={user.displayName || "Student"}
+            referrerPolicy="no-referrer"
             className="h-14 w-14 rounded-full border-2 border-white shadow-sm"
           />
         ) : (
