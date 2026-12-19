@@ -1,5 +1,5 @@
 "use client";
-
+export const instant = false;
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowBigUp, Bookmark, Flame, Sparkles, X, ChevronRight } from "lucide-react";
@@ -203,41 +203,39 @@ export default function HomePage() {
         </div>
       </div>
 
-      {activePost && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/45 backdrop-blur-xs"
-          onClick={() => setActivePost(null)}
-        >
-          <div
-            className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600">
-                  <Sparkles className="h-3 w-3" /> {activePost.code} Cheat Sheet
-                </span>
-                <h3 className="mt-2 text-base font-extrabold text-slate-900">{activePost.title}</h3>
-              </div>
-              <button
-                onClick={() => setActivePost(null)}
-                className="rounded-full bg-slate-100 p-1.5 text-slate-600 transition active:scale-90"
-              >
-                <X className="h-4 w-4" />
-              </button>
+     {activePost && (
+        <div className="fixed inset-0 z-[60] overflow-y-auto bg-white">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3 backdrop-blur-md">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600">
+                <Sparkles className="h-3 w-3" /> {activePost.code} • Full Sheet
+              </span>
+              <h3 className="mt-1 text-sm font-extrabold text-slate-900">
+                {activePost.title}
+              </h3>
             </div>
-            <ul className="mt-4 space-y-2.5">
-              {activePost.content.map((line, i) => (
-                <li key={i} className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
-                  {line}
-                </li>
-              ))}
-            </ul>
             <button
               onClick={() => setActivePost(null)}
-              className="mt-5 w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition active:scale-[0.98]"
+              className="rounded-full bg-slate-100 p-2 text-slate-700 transition active:scale-90"
             >
-              Done Reading
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="mx-auto max-w-md space-y-3 p-4 pb-10">
+            {activePost.content.map((line, i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-slate-100 bg-slate-50 p-4 text-xs leading-relaxed text-slate-800 shadow-xs"
+              >
+                {line}
+              </div>
+            ))}
+            <button
+              onClick={() => setActivePost(null)}
+              className="mt-4 w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-semibold text-white transition active:scale-[0.98]"
+            >
+              Back to Home Feed
             </button>
           </div>
         </div>
