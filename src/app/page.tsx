@@ -1,5 +1,5 @@
 "use client";
-export const instant = false;
+
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowBigUp, Bookmark, Flame, Sparkles, X, ChevronRight } from "lucide-react";
