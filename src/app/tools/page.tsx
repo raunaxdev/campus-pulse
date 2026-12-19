@@ -7,8 +7,6 @@ type ToolTab = "pomodoro" | "cgpa" | "countdown" | "notes";
 
 export default function ToolsPage() {
   const [activeTab, setActiveTab] = useState<ToolTab>("pomodoro");
-
-  // 1. Pomodoro State
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [isRunning, setIsRunning] = useState(false);
 
@@ -26,32 +24,28 @@ export default function ToolsPage() {
     return () => clearInterval(id);
   }, [isRunning]);
 
-  // 2. CGPA State
   const [subjects, setSubjects] = useState([
-    { name: "OS", credits: 4, grade: 9 },
-    { name: "RDBMS", credits: 4, grade: 8 },
+    { name: "3BCA1 Web", credits: 4, grade: 9 },
+    { name: "3BCA2 OS", credits: 5, grade: 8 },
   ]);
   const totalCredits = subjects.reduce((sum, s) => sum + Number(s.credits || 0), 0);
   const sgpa = totalCredits
     ? (subjects.reduce((sum, s) => sum + Number(s.credits || 0) * Number(s.grade || 0), 0) / totalCredits).toFixed(2)
     : "0.00";
 
-  // 3. Countdown State (lazy init + pure timestamp)
   const [examTitle, setExamTitle] = useState<string>(() => {
-    if (typeof window === "undefined") return "Semester Exams";
-    return localStorage.getItem("cp_exam_title") || "Semester Exams";
+    if (typeof window === "undefined") return "BCA 3rd Sem Exams";
+    return localStorage.getItem("cp_exam_title") || "BCA 3rd Sem Exams";
   });
   const [examDate, setExamDate] = useState<string>(() => {
     if (typeof window === "undefined") return "";
     return localStorage.getItem("cp_exam_date") || "";
   });
   const [now] = useState<number>(() => Date.now());
-
   const daysLeft = examDate
     ? Math.max(0, Math.ceil((new Date(examDate).getTime() - now) / (1000 * 60 * 60 * 24)))
     : null;
 
-  // 4. Scratchpad Notes State (lazy init)
   const [noteText, setNoteText] = useState<string>(() => {
     if (typeof window === "undefined") return "";
     return localStorage.getItem("cp_scratchpad") || "";
@@ -80,7 +74,7 @@ export default function ToolsPage() {
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id as ToolTab)}
-              className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition ${
+              className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition active:scale-95 ${
                 active ? "bg-white text-indigo-600 shadow-xs" : "text-slate-500"
               }`}
             >
@@ -92,7 +86,7 @@ export default function ToolsPage() {
       </div>
 
       {activeTab === "pomodoro" && (
-        <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-xs">
           <div className="flex justify-center gap-2">
             {[25, 15, 5].map((m) => (
               <button
@@ -101,7 +95,7 @@ export default function ToolsPage() {
                   setIsRunning(false);
                   setSecondsLeft(m * 60);
                 }}
-                className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
+                className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600"
               >
                 {m}m
               </button>
@@ -113,7 +107,7 @@ export default function ToolsPage() {
           <div className="flex gap-2">
             <button
               onClick={() => setIsRunning((p) => !p)}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition active:scale-[0.98]"
             >
               {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               {isRunning ? "Pause" : "Start Focus"}
@@ -123,7 +117,7 @@ export default function ToolsPage() {
                 setIsRunning(false);
                 setSecondsLeft(25 * 60);
               }}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-600"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-700"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -132,7 +126,7 @@ export default function ToolsPage() {
       )}
 
       {activeTab === "cgpa" && (
-        <section className="space-y-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+        <section className="space-y-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
           <div className="rounded-xl bg-indigo-50 p-4 text-center">
             <p className="text-xs font-medium text-indigo-600">Estimated SGPA</p>
             <p className="mt-1 text-3xl font-extrabold text-indigo-700">{sgpa}</p>
@@ -147,7 +141,7 @@ export default function ToolsPage() {
                   setSubjects(copy);
                 }}
                 placeholder="Subject"
-                className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs"
+                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 placeholder:text-slate-400"
               />
               <input
                 type="number"
@@ -157,7 +151,7 @@ export default function ToolsPage() {
                   copy[idx].credits = Number(e.target.value);
                   setSubjects(copy);
                 }}
-                className="w-16 rounded-lg border border-slate-200 px-2 py-2 text-xs"
+                className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900"
               />
               <input
                 type="number"
@@ -169,11 +163,11 @@ export default function ToolsPage() {
                   copy[idx].grade = Number(e.target.value);
                   setSubjects(copy);
                 }}
-                className="w-16 rounded-lg border border-slate-200 px-2 py-2 text-xs"
+                className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs text-slate-900"
               />
               <button
                 onClick={() => setSubjects(subjects.filter((_, i) => i !== idx))}
-                className="p-2 text-red-400 hover:text-red-600"
+                className="p-2 text-red-500"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -189,7 +183,7 @@ export default function ToolsPage() {
       )}
 
       {activeTab === "countdown" && (
-        <section className="space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <section className="space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-xs">
           <input
             value={examTitle}
             onChange={(e) => {
@@ -197,7 +191,7 @@ export default function ToolsPage() {
               localStorage.setItem("cp_exam_title", e.target.value);
             }}
             placeholder="Exam name"
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
           />
           <input
             type="date"
@@ -206,7 +200,7 @@ export default function ToolsPage() {
               setExamDate(e.target.value);
               localStorage.setItem("cp_exam_date", e.target.value);
             }}
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
           />
           <div className="rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 p-5 text-center text-white">
             <p className="text-xs font-medium text-indigo-100">{examTitle}</p>
@@ -219,7 +213,7 @@ export default function ToolsPage() {
       )}
 
       {activeTab === "notes" && (
-        <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+        <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
           <textarea
             value={noteText}
             onChange={(e) => {
@@ -228,7 +222,7 @@ export default function ToolsPage() {
             }}
             rows={9}
             placeholder="Write quick formulas, revision points, or tasks... (Auto-saved)"
-            className="w-full resize-none rounded-xl border border-slate-200 p-3 text-sm leading-relaxed focus:border-indigo-400 focus:outline-none"
+            className="w-full resize-none rounded-xl border border-slate-300 bg-white p-3 text-sm leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
           />
           <p className="mt-2 text-right text-[11px] text-slate-400">Saved automatically on your device</p>
         </section>
