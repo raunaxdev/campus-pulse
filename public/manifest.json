@@ -1,0 +1,18 @@
+{
+  "name": "CampusPulse — Student Productivity & Community",
+  "short_name": "CampusPulse",
+  "description": "Daily notes, study streaks, exam tools, and peer Q&A built for college students.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
