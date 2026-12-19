@@ -1,85 +1,120 @@
 "use client";
 
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { LogOut, ShieldCheck, Flame, Bookmark } from "lucide-react";
+import { LogOut, Flame, Bookmark, CheckCircle2, Circle } from "lucide-react";
+
+const defaultGoals = [
+  { id: 1, label: "Revise 1 OS topic", done: true },
+  { id: 2, label: "Complete 1 Pomodoro session", done: false },
+  { id: 3, label: "Practice 5 SQL queries", done: false },
+];
 
 export default function ProfilePage() {
-  const { user, loading, loginWithGoogle, logout } = useAuth();
+  const { user, logout } = useAuth();
+  const [savedCount] = useState<number>(() => {
+    if (typeof window === "undefined") return 0;
+    const saved = localStorage.getItem("cp_saved_ids");
+    return saved ? JSON.parse(saved).length : 0;
+  });
+  const [goals, setGoals] = useState<typeof defaultGoals>(() => {
+    if (typeof window === "undefined") return defaultGoals;
+    const storedGoals = localStorage.getItem("cp_goals");
+    return storedGoals ? JSON.parse(storedGoals) : defaultGoals;
+  });
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center p-6 text-sm text-slate-500">
-        Loading your profile...
-      </div>
-    );
-  }
+  const toggleGoal = (id: number) => {
+    const updated = goals.map((g) => (g.id === id ? { ...g, done: !g.done } : g));
+    setGoals(updated);
+    localStorage.setItem("cp_goals", JSON.stringify(updated));
+  };
 
-  if (!user) {
-    return (
-      <div className="flex min-h-[75vh] flex-col items-center justify-center px-6 text-center">
-        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-          <ShieldCheck className="h-8 w-8" />
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900">Welcome to CampusPulse</h1>
-        <p className="mt-2 max-w-xs text-sm text-slate-500">
-          Sign in with Google to save your study streaks, bookmark notes, and join the campus community.
-        </p>
+  const completedCount = goals.filter((g) => g.done).length;
+  const progress = Math.round((completedCount / goals.length) * 100);
 
-        <button
-          onClick={loginWithGoogle}
-          className="mt-7 flex w-full max-w-xs items-center justify-center gap-3 rounded-xl bg-indigo-600 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] hover:bg-indigo-700"
-        >
-          Continue with Google
-        </button>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
-    <div className="p-5">
-      <div className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-        {user.photoURL ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={user.photoURL}
-            alt={user.displayName || "Student"}
-            referrerPolicy="no-referrer"
-            className="h-14 w-14 rounded-full border-2 border-white shadow-sm"
-          />
-        ) : (
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-lg font-bold text-white">
-            {user.displayName?.[0] || "S"}
+    <div className="min-h-screen bg-slate-50/50 p-4">
+      <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 p-5 text-white shadow-sm">
+        <div className="flex items-center gap-4">
+          {user.photoURL ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={user.photoURL}
+              alt={user.displayName || "Student"}
+              referrerPolicy="no-referrer"
+              className="h-14 w-14 rounded-full border-2 border-white/80 object-cover shadow-xs"
+            />
+          ) : (
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 text-lg font-bold">
+              {user.displayName?.[0] || "S"}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-extrabold">{user.displayName || "Campus Student"}</h1>
+            <p className="truncate text-xs text-indigo-100">{user.email}</p>
           </div>
-        )}
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-bold text-slate-900">
-            {user.displayName || "Campus Student"}
-          </h1>
-          <p className="truncate text-xs text-slate-500">{user.email}</p>
+        </div>
+
+        <div className="mt-4">
+          <div className="flex justify-between text-[11px] font-medium text-indigo-100">
+            <span>Daily Study Progress</span>
+            <span>{progress}%</span>
+          </div>
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/20">
+            <div
+              className="h-full rounded-full bg-white transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
           <div className="flex items-center gap-2 text-orange-500">
             <Flame className="h-4 w-4" />
             <span className="text-xs font-medium text-slate-500">Study Streak</span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">1 Day</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900">1 Day</p>
         </div>
-
-        <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+        <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
           <div className="flex items-center gap-2 text-indigo-600">
             <Bookmark className="h-4 w-4" />
             <span className="text-xs font-medium text-slate-500">Saved Notes</span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">0</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900">{savedCount}</p>
+        </div>
+      </div>
+
+      <div className="mt-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-xs">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Today&apos;s Checklist
+        </h2>
+        <div className="mt-3 space-y-2.5">
+          {goals.map((goal) => (
+            <button
+              key={goal.id}
+              onClick={() => toggleGoal(goal.id)}
+              className="flex w-full items-center gap-3 rounded-xl bg-slate-50 p-3 text-left transition active:scale-[0.99]"
+            >
+              {goal.done ? (
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+              ) : (
+                <Circle className="h-5 w-5 shrink-0 text-slate-300" />
+              )}
+              <span className={`text-xs font-medium ${goal.done ? "text-slate-400 line-through" : "text-slate-700"}`}>
+                {goal.label}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
       <button
         onClick={logout}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100"
       >
         <LogOut className="h-4 w-4" />
         Sign Out
