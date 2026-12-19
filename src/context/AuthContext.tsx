@@ -5,6 +5,8 @@ import {
   User,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
 } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
@@ -28,6 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      console.error("Redirect sign-in error:", err);
+    });
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
@@ -47,7 +53,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (code === "auth/popup-blocked") {
-        alert("Please allow popups in your browser to sign in with Google.");
+        // Popup block ho toh bina alert ke normal app ki tarah redirect login use karo
+        await signInWithRedirect(auth, googleProvider);
         return;
       }
       console.error("Google sign-in error:", error);
