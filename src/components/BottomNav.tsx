@@ -16,26 +16,27 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Primary Navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-800/90 bg-[#070913]/95 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-800/90 bg-[#0c0f14]/92 backdrop-blur-md"
     >
-      <div className="mx-auto grid max-w-4xl grid-cols-4 gap-1.5 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto grid max-w-4xl grid-cols-4 gap-1 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {NAV_ITEMS.map((item) => {
           const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center justify-center rounded-xl px-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
+              className={`relative flex items-center justify-center rounded-xl py-2 text-xs font-medium transition-colors duration-200 sm:text-sm ${
                 isActive
-                  ? "border border-indigo-500/40 bg-indigo-600/25 text-indigo-300"
-                  : "border border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100"
+                  ? "bg-slate-100/10 text-white"
+                  : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-100"
               }`}
             >
               {item.label}
+              {isActive && (
+                <span className="absolute bottom-0.5 h-0.5 w-6 rounded-full bg-emerald-400" />
+              )}
             </Link>
           );
         })}
