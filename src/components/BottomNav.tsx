@@ -16,9 +16,9 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Primary Navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-800/90 bg-[#080b16]/95 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-800/90 bg-[#070913]/95 backdrop-blur-md"
     >
-      <div className="mx-auto grid max-w-5xl grid-cols-4 px-2 py-2">
+      <div className="mx-auto grid max-w-4xl grid-cols-4 gap-1.5 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.href === "/"
@@ -29,13 +29,13 @@ export default function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center rounded-xl py-1.5 text-xs font-semibold transition ${
+              className={`flex items-center justify-center rounded-xl px-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
                 isActive
-                  ? "bg-indigo-600/20 text-indigo-400"
-                  : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"
+                  ? "border border-indigo-500/40 bg-indigo-600/25 text-indigo-300"
+                  : "border border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-100"
               }`}
             >
-              <span>{item.label}</span>
+              {item.label}
             </Link>
           );
         })}

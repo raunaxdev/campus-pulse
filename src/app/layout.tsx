@@ -18,18 +18,18 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#4f46e5",
+  themeColor: "#070913",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} bg-slate-50 text-slate-900 antialiased`}>
+    <html lang="en" className="dark bg-[#070913]">
+      <body className={`${inter.className} min-h-screen overflow-x-hidden bg-[#070913] text-slate-100 antialiased`}>
         <AuthProvider>
           <AuthGate>
-            <main className="mx-auto min-h-screen max-w-md bg-white pb-20 shadow-sm">
+            <div className="min-h-screen w-full bg-[#070913] pb-24">
               {children}
-            </main>
+            </div>
             <BottomNav />
           </AuthGate>
         </AuthProvider>
